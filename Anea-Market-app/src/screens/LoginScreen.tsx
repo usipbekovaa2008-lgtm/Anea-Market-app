@@ -1,121 +1,68 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
-import { Eye, EyeOff } from 'lucide-react-native';
-import { COLORS, SPACING } from '../theme';
-import BlurBackground from '../components/BlurBackground';
-import CarrotLogo from '../components/CarrotLogo';
-import { PrimaryButton } from '../components/Buttons';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import BackButton from '../components/BackButton';
+import { MapIllustration } from '../components/Icons';
+import { useApp } from '../context/AppContext';
+import { areas } from '../data/areas';
 
-// Figma: Login — ортада сәбіз, Email / Password, Forgot Password?, Log In, Signup
-export default function LoginScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+export default function LocationScreen() {
+  const { state, update } = useApp();
+  const [zone, setZone] = useState<string>(state.zone);
+  const [area, setArea] = useState<string>(state.area);
+  const navigate = useNavigate();
 
-  const handleLogin = () => {
-    if (!email.trim() || !password) {
-      Alert.alert('Fill in all fields', 'Please enter your email and password.');
+  const handleZoneChange = (value: string) => {
+    setZone(value);
+    setArea(''); // қала ауысса, ауданды тазалаймыз
+  };
+
+  const handleSubmit = () => {
+    if (!area) {
+      alert('Ауданды таңдаңыз');
       return;
     }
-    Alert.alert('Welcome!', 'You have logged in successfully.');
+    update({ zone, area });
+    navigate('/login');
   };
 
   return (
-    <View style={styles.root}>
-      <StatusBar style="dark" />
-      <BlurBackground />
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView
-          contentContainerStyle={styles.container}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.logo}>
-            <CarrotLogo size={56} />
-          </View>
+    <div className="screen">
+      <BackButton />
+      <MapIllustration />
 
-          <Text style={styles.title}>Login</Text>
-          <Text style={styles.subtitle}>Enter your emails and password</Text>
+      <div className="center">
+        <h1 style={{ marginTop: 40 }}>Select Your Location</h1>
+        <p className="subtitle">
+          Switch on your location to stay in tune with what's happening in your area
+        </p>
+      </div>
 
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            style={styles.input}
-            selectionColor={COLORS.primary}
-          />
+      <div className="field">
+        <label htmlFor="zone">Your Zone</label>
+        <div className="input-row">
+          <select id="zone" value={zone} onChange={e => handleZoneChange(e.target.value)}>
+            {Object.keys(areas).map(z => (
+              <option key={z} value={z}>{z}</option>
+            ))}
+          </select>
+        </div>
+      </div>
 
-          <Text style={styles.label}>Password</Text>
-          <View style={styles.passwordRow}>
-            <TextInput
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
-              style={[styles.input, styles.passwordInput]}
-              selectionColor={COLORS.primary}
-            />
-            <TouchableOpacity
-              style={styles.eye}
-              onPress={() => setShowPassword((v) => !v)}
-              hitSlop={10}
-            >
-              {showPassword ? (
-                <Eye size={22} color={COLORS.gray} />
-              ) : (
-                <EyeOff size={22} color={COLORS.gray} />
-              )}
-            </TouchableOpacity>
-          </View>
+      <div className="field">
+        <label htmlFor="area">Your Area</label>
+        <div className="input-row">
+          <select id="area" value={area} onChange={e => setArea(e.target.value)}>
+            <option value="" disabled>Types of your area</option>
+            {(areas[zone] ?? []).map(a => (
+              <option key={a} value={a}>{a}</option>
+            ))}
+          </select>
+        </div>
+      </div>
 
-          <TouchableOpacity
-            style={styles.forgot}
-            onPress={() => Alert.alert('Reset password', 'Instructions were sent to your email.')}
-          >
-            <Text style={styles.forgotText}>Forgot Password?</Text>
-          </TouchableOpacity>
-
-          <PrimaryButton title="Log In" onPress={handleLogin} />
-
-          <View style={styles.bottomRow}>
-            <Text style={styles.bottomText}>Don’t have an account? </Text>
-            <TouchableOpacity onPress={() => Alert.alert('Signup', 'Sign up screen is coming soon.')}>
-              <Text style={styles.bottomLink}>Signup</Text>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+      <button className="btn" style={{ marginTop: 50 }} onClick={handleSubmit}>
+        Submit
+      </button>
+    </div>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.white },
-  safeArea: { flex: 1 },
-  container: { flexGrow: 1, paddingHorizontal: SPACING.screen, paddingBottom: 30 },
-  logo: { alignItems: 'center', marginTop: 50, marginBottom: 100 },
-  title: { fontSize: 26, fontWeight: '600', color: COLORS.dark },
-  subtitle: { fontSize: 16, color: COLORS.gray, marginTop: 15, marginBottom: 40 },
-  label: { fontSize: 16, fontWeight: '600', color: COLORS.gray, marginBottom: 6 },
-  input: {
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-    fontSize: 18,
-    fontWeight: '500',
-    color: COLORS.dark,
-    paddingVertical: 10,
-    marginBottom: 30,
-  },
-  passwordRow: { justifyContent: 'center' },
-  passwordInput: { paddingRight: 40 },
-  eye: { position: 'absolute', right: 0, top: 12 },
-  forgot: { alignSelf: 'flex-end', marginTop: -10, marginBottom: 30 },
-  forgotText: { color: COLORS.dark, fontSize: 14, fontWeight: '500' },
-  bottomRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 25 },
-  bottomText: { color: COLORS.dark, fontSize: 14, fontWeight: '600' },
-  bottomLink: { color: COLORS.primary, fontSize: 14, fontWeight: '600' },
-});

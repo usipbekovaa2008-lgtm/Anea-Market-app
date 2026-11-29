@@ -1,8 +1,37 @@
-import { registerRootComponent } from 'expo';
 
-import App from './App';
+const styles = `
+#root {
+  width: 100%;
+  max-width: 414px;
+}
 
-// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
-// It also ensures that whether you load the app in Expo Go or in a native build,
-// the environment is set up appropriately
-registerRootComponent(App);
+.back {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.home-box {
+  text-align: center;
+  padding-top: 200px;
+}
+
+.home-box h1 {
+  margin-top: 20px;
+}
+`;
+
+const styleElement = document.createElement("style");
+styleElement.textContent = styles;
+document.head.appendChild(styleElement);
+
+export {};
