@@ -11,12 +11,16 @@ export interface AppState {
   zone: string;
   area: string;
   user: User | null;
+  cart: Record<string, number>; // тауар id → саны
+  favourites: string[]; // тауар id-лері
 }
 
 interface AppContextValue {
   state: AppState;
   ready: boolean; // AsyncStorage-тен жүктеліп болды ма
   update: (patch: Partial<AppState>) => void;
+  addToCart: (productId: string, quantity?: number) => void;
+  toggleFavourite: (productId: string) => void;
 }
 
 const STORAGE_KEY = 'nectar';
@@ -26,6 +30,8 @@ const defaultState: AppState = {
   zone: 'Almaty',
   area: '',
   user: null,
+  cart: {},
+  favourites: [],
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -53,8 +59,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState(prev => ({ ...prev, ...patch }));
   }, []);
 
+  const addToCart = useCallback((productId: string, quantity = 1) => {
+    setState(prev => ({
+      ...prev,
+      cart: { ...prev.cart, [productId]: (prev.cart[productId] ?? 0) + quantity },
+    }));
+  }, []);
+
+  const toggleFavourite = useCallback((productId: string) => {
+    setState(prev => ({
+      ...prev,
+      favourites: prev.favourites.includes(productId)
+        ? prev.favourites.filter(id => id !== productId)
+        : [...prev.favourites, productId],
+    }));
+  }, []);
+
   return (
-    <AppContext.Provider value={{ state, ready, update }}>
+    <AppContext.Provider value={{ state, ready, update, addToCart, toggleFavourite }}>
       {children}
     </AppContext.Provider>
   );

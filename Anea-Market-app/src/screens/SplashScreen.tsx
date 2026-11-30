@@ -14,7 +14,7 @@ export default function SplashScreen() {
     if (!ready) return;
     // Бұрын кірген болса — бірден Home, әйтпесе Onboarding
     const timer = setTimeout(
-      () => router.replace(state.user ? '/home' : '/onboarding'),
+      () => router.replace(state.user ? '/shop' : '/onboarding'),
       2000,
     );
     return () => clearTimeout(timer);

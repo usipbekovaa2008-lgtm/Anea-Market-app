@@ -23,7 +23,7 @@ export default function LoginScreen() {
       return;
     }
     update({ user: { name: email.split('@')[0], email: email.trim() } });
-    router.replace('/home');
+    router.replace('/shop');
   };
 
   return (

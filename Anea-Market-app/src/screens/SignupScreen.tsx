@@ -31,7 +31,7 @@ export default function SignupScreen() {
       return;
     }
     update({ user: { name: username.trim(), email: email.trim() } });
-    router.replace('/home');
+    router.replace('/shop');
   };
 
   return (
