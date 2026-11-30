@@ -1,1 +1,1 @@
-export { CartScreen as default } from '@/screens/PlaceholderScreen';
+export { default } from '@/screens/CartScreen';
