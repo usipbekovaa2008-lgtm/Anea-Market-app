@@ -9,6 +9,6 @@ export const IMAGES: {
   onboarding: ImageSourcePropType | null; // Onboarding: пакет ұстаған жігіт (толық экран)
   signInHero: ImageSourcePropType | null; // Sign In: жоғарыдағы азық-түлік суреті
 } = {
-  onboarding: null,
-  signInHero: null,
+  onboarding: require('../assets/images/onboarding.jpg'),
+  signInHero: require('../assets/images/signin-hero.jpg'),
 };

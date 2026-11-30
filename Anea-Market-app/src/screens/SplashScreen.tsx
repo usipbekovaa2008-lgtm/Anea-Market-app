@@ -1,15 +1,24 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
+import { useApp } from '../context/AppContext';
 import { COLORS } from '../theme';
 import CarrotLogo from '../components/CarrotLogo';
 
 // Figma: Splash — жасыл фон, ортада ақ «nectar» логотипі
-export default function SplashScreen({ navigation }: any) {
+export default function SplashScreen() {
+  const { state, ready } = useApp();
+
   useEffect(() => {
-    const timer = setTimeout(() => navigation.replace('Onboarding'), 2000);
+    if (!ready) return;
+    // Бұрын кірген болса — бірден Home, әйтпесе Onboarding
+    const timer = setTimeout(
+      () => router.replace(state.user ? '/shop' : '/onboarding'),
+      2000,
+    );
     return () => clearTimeout(timer);
-  }, [navigation]);
+  }, [ready, state.user]);
 
   return (
     <View style={styles.container}>

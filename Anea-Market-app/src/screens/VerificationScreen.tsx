@@ -11,13 +11,14 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { router, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING } from '../theme';
 import BlurBackground from '../components/BlurBackground';
 import { BackButton, NextButton } from '../components/Buttons';
 
 // Figma: Verification — «Enter your 4-digit code», Code өрісі, «Resend Code», жасыл дөңгелек батырма
-export default function VerificationScreen({ route, navigation }: any) {
-  const phone: string = route?.params?.phone ?? '';
+export default function VerificationScreen() {
+  const { phone = '' } = useLocalSearchParams<{ phone?: string }>();
   const [code, setCode] = useState('');
 
   const handleNext = () => {
@@ -25,7 +26,7 @@ export default function VerificationScreen({ route, navigation }: any) {
       Alert.alert('Wrong code', 'Please enter the 4-digit code.');
       return;
     }
-    navigation.navigate('SelectLocation');
+    router.push('/select-location');
   };
 
   return (
@@ -37,7 +38,7 @@ export default function VerificationScreen({ route, navigation }: any) {
           style={styles.container}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          <BackButton onPress={() => navigation.goBack()} />
+          <BackButton onPress={() => router.back()} />
 
           <Text style={styles.title}>Enter your 4-digit code</Text>
 
@@ -75,11 +76,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: '600',
+    lineHeight: 29,
     color: COLORS.dark,
-    marginTop: 65,
+    marginTop: 58,
     marginBottom: 28,
   },
-  label: { fontSize: 16, fontWeight: '600', color: COLORS.gray, marginBottom: 10 },
+  label: { fontSize: 16, lineHeight: 29, fontWeight: '600', color: COLORS.gray, marginBottom: 10 },
   input: {
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
@@ -87,7 +89,10 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     letterSpacing: 6,
     color: COLORS.dark,
-    paddingVertical: 8,
+    height: 40,
+    paddingTop: 0,
+    paddingBottom: 11,
+    paddingHorizontal: 0,
   },
   bottomRow: {
     flexDirection: 'row',
