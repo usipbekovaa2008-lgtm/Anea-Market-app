@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
+import { useApp } from '../context/AppContext';
 import { ChevronDown } from 'lucide-react-native';
 import { COLORS, SPACING } from '../theme';
 import BlurBackground from '../components/BlurBackground';
@@ -33,7 +35,7 @@ function Dropdown({ label, value, placeholder, options, open, onToggle, onSelect
       <Text style={styles.label}>{label}</Text>
       <TouchableOpacity style={styles.select} activeOpacity={0.7} onPress={onToggle}>
         <Text style={[styles.selectText, !value && styles.placeholder]}>{value || placeholder}</Text>
-        <ChevronDown size={20} color={COLORS.gray} />
+        <ChevronDown size={20} color={COLORS.gray} strokeWidth={2.2} />
       </TouchableOpacity>
       {open && (
         <View style={styles.options}>
@@ -49,9 +51,19 @@ function Dropdown({ label, value, placeholder, options, open, onToggle, onSelect
 }
 
 // Figma: Select Location — карта суреті, Your Zone / Your Area, Submit
-export default function SelectLocationScreen({ navigation }: any) {
-  const [zone, setZone] = useState('Almaty');
-  const [area, setArea] = useState('');
+export default function SelectLocationScreen() {
+  const { state, update } = useApp();
+  const [zone, setZone] = useState(ZONES.includes(state.zone) ? state.zone : ZONES[0]);
+  const [area, setArea] = useState(state.area);
+
+  const handleSubmit = () => {
+    if (!area) {
+      Alert.alert('Select your area', 'Please choose your area to continue.');
+      return;
+    }
+    update({ zone, area });
+    router.push('/login');
+  };
   const [openField, setOpenField] = useState<'zone' | 'area' | null>(null);
 
   return (
@@ -60,7 +72,7 @@ export default function SelectLocationScreen({ navigation }: any) {
       <BlurBackground />
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-          <BackButton onPress={() => navigation.goBack()} />
+          <BackButton onPress={() => router.back()} />
 
           <View style={styles.illustration}>
             <MapIllustration />
@@ -101,7 +113,7 @@ export default function SelectLocationScreen({ navigation }: any) {
           <PrimaryButton
             title="Submit"
             style={styles.submit}
-            onPress={() => navigation.navigate('Login')}
+            onPress={handleSubmit}
           />
         </ScrollView>
       </SafeAreaView>
@@ -121,19 +133,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22,
     marginTop: 15,
-    marginBottom: 80,
+    marginBottom: 100,
   },
+  // Figma: өріс биіктігі 79 = атау 29 + 10 + мән 29 + 11 + сызық
   field: { marginBottom: 30 },
-  label: { fontSize: 16, fontWeight: '600', color: COLORS.gray, marginBottom: 12 },
+  label: { fontSize: 16, lineHeight: 29, fontWeight: '600', color: COLORS.gray, marginBottom: 10 },
   select: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
-    paddingBottom: 12,
+    paddingBottom: 11,
   },
-  selectText: { fontSize: 18, fontWeight: '500', color: COLORS.dark },
+  selectText: { fontSize: 18, lineHeight: 29, fontWeight: '500', color: COLORS.dark },
   placeholder: { color: COLORS.placeholder },
   options: {
     borderWidth: 1,

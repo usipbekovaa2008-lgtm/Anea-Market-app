@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { COLORS, SPACING } from '../theme';
 import { IMAGES } from '../images';
@@ -9,7 +10,7 @@ import CarrotLogo from '../components/CarrotLogo';
 import { PrimaryButton } from '../components/Buttons';
 
 // Figma: Onboarding — толық экранды фото, төменде ақ логотип, «Welcome to our store», «Get Started»
-export default function OnboardingScreen({ navigation }: any) {
+export default function OnboardingScreen() {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
@@ -48,7 +49,7 @@ export default function OnboardingScreen({ navigation }: any) {
         <PrimaryButton
           title="Get Started"
           style={styles.button}
-          onPress={() => navigation.replace('SignIn')}
+          onPress={() => router.replace('/sign-in')}
         />
       </SafeAreaView>
     </View>
@@ -69,8 +70,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.white,
     textAlign: 'center',
-    lineHeight: 50,
-    marginTop: 34,
+    lineHeight: 44,
+    marginTop: 36,
   },
   subtitle: {
     fontSize: 16,

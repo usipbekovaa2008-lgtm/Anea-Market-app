@@ -2,12 +2,13 @@ import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { COLORS, RADIUS, SPACING } from '../theme';
 import { IMAGES } from '../images';
 
 // Figma: Sign In — жоғарыда азық-түлік суреті, «Get your groceries with nectar»,
 // телефон жолы, «Or connect with social media», Google / Facebook
-export default function SignInScreen({ navigation }: any) {
+export default function SignInScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <StatusBar style="dark" />
@@ -37,7 +38,7 @@ export default function SignInScreen({ navigation }: any) {
           <TouchableOpacity
             style={styles.phoneRow}
             activeOpacity={0.7}
-            onPress={() => navigation.navigate('Number')}
+            onPress={() => router.push('/number')}
           >
             <Text style={styles.flag}>🇰🇿</Text>
             <Text style={styles.code}>+7</Text>
@@ -48,7 +49,7 @@ export default function SignInScreen({ navigation }: any) {
           <TouchableOpacity
             style={[styles.socialBtn, { backgroundColor: COLORS.google }]}
             activeOpacity={0.85}
-            onPress={() => navigation.navigate('SelectLocation')}
+            onPress={() => router.push('/select-location')}
           >
             <Text style={styles.socialIcon}>G</Text>
             <Text style={styles.socialBtnText}>Continue with Google</Text>
@@ -57,7 +58,7 @@ export default function SignInScreen({ navigation }: any) {
           <TouchableOpacity
             style={[styles.socialBtn, { backgroundColor: COLORS.facebook }]}
             activeOpacity={0.85}
-            onPress={() => navigation.navigate('SelectLocation')}
+            onPress={() => router.push('/select-location')}
           >
             <Text style={styles.socialIcon}>f</Text>
             <Text style={styles.socialBtnText}>Continue with Facebook</Text>
@@ -74,7 +75,7 @@ const styles = StyleSheet.create({
   hero: { width: '100%', height: 374 },
   heroPlaceholder: { backgroundColor: '#FCFCFC', overflow: 'hidden' },
   e: { position: 'absolute' },
-  content: { paddingHorizontal: SPACING.screen, paddingTop: 20, paddingBottom: 24 },
+  content: { paddingHorizontal: SPACING.screen, paddingTop: 50, paddingBottom: 24 },
   title: {
     fontSize: 26,
     fontWeight: '600',
@@ -87,10 +88,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
-    paddingBottom: 14,
+    height: 40,
+    paddingBottom: 11,
   },
   flag: { fontSize: 22, marginRight: 12 },
-  code: { fontSize: 18, fontWeight: '500', color: COLORS.dark },
+  code: { fontSize: 18, lineHeight: 29, fontWeight: '500', color: COLORS.dark },
   orText: {
     textAlign: 'center',
     color: COLORS.muted,
