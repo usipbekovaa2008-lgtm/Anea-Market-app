@@ -18,24 +18,46 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# generated native folders (Continuous Native Generation)
+/ios
+/android
+
 # Metro
 .metro-health-check*
 
-# debug
+# debug / logs
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+pnpm-debug.*
+*.log
+logs/
 
-# macOS
-.DS_Store
+# env files (keep .env.example committed)
+.env
+.env.*
+!.env.example
+
+# secrets / certificates
 *.pem
-
-# local env files
-.env*.local
+google-services.json
+GoogleService-Info.plist
 
 # typescript
 *.tsbuildinfo
 
-# generated native folders
-/ios
-/android
+# testing
+coverage/
+
+# IDE / editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
