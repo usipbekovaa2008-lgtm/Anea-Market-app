@@ -8,17 +8,19 @@ export default function ScreenHeader({
   title,
   onBack,
   right,
+  backIcon,
 }: {
   title?: string;
   onBack?: () => void;
   right?: ReactNode;
+  backIcon?: ReactNode; // әдепкі «‹» орнына, мысалы Filters-тегі «✕»
 }) {
   return (
     <View style={styles.row}>
       <View style={styles.side}>
         {onBack && (
           <TouchableOpacity onPress={onBack} hitSlop={12} accessibilityLabel="Back">
-            <ChevronLeft size={28} color={COLORS.dark} strokeWidth={2.2} />
+            {backIcon ?? <ChevronLeft size={28} color={COLORS.dark} strokeWidth={2.2} />}
           </TouchableOpacity>
         )}
       </View>

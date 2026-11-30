@@ -3,11 +3,12 @@ import { FlatList, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SlidersHorizontal } from 'lucide-react-native';
 import { COLORS, SPACING } from '../theme';
 import ScreenHeader from '../components/ScreenHeader';
 import ProductCard from '../components/ProductCard';
-import { getCategory, productsInCategory } from '../data/products';
+import FilterButton from '../components/FilterButton';
+import { useApp } from '../context/AppContext';
+import { applyFilters, getCategory, productsInCategory } from '../data/products';
 
 const GAP = 15;
 
@@ -17,8 +18,12 @@ export default function CategoryScreen() {
   const { width } = useWindowDimensions();
   const cardWidth = (width - SPACING.screen * 2 - GAP) / 2;
 
+  const { state } = useApp();
   const category = getCategory(id);
-  const products = productsInCategory(id);
+  const all = productsInCategory(id);
+  const products = applyFilters(all, state.filters);
+  const emptyText =
+    all.length === 0 ? 'No products in this category yet' : 'No products match the filters';
 
   return (
     <SafeAreaView style={styles.root}>
@@ -26,7 +31,7 @@ export default function CategoryScreen() {
       <ScreenHeader
         title={category?.name ?? 'Products'}
         onBack={() => router.back()}
-        right={<SlidersHorizontal size={22} color={COLORS.dark} strokeWidth={2} />}
+        right={<FilterButton />}
       />
       <FlatList
         data={products}
@@ -36,7 +41,7 @@ export default function CategoryScreen() {
         columnWrapperStyle={styles.column}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={<Text style={styles.empty}>No products in this category yet</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>{emptyText}</Text>}
       />
     </SafeAreaView>
   );
