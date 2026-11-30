@@ -62,7 +62,9 @@ export default function SelectLocationScreen() {
       return;
     }
     update({ zone, area });
-    router.push('/login');
+    // Account → Delivery Address арқылы ашылса, кері қайтамыз
+    if (state.user) router.back();
+    else router.push('/login');
   };
   const [openField, setOpenField] = useState<'zone' | 'area' | null>(null);
 
