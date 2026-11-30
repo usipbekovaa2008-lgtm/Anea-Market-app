@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { NO_FILTERS, type Filters } from '../data/products';
 
 export interface User {
   name: string;
@@ -13,6 +14,7 @@ export interface AppState {
   user: User | null;
   cart: Record<string, number>; // тауар id → саны
   favourites: string[]; // тауар id-лері
+  filters: Filters; // Filters экранында таңдалғандар
 }
 
 interface AppContextValue {
@@ -20,6 +22,7 @@ interface AppContextValue {
   ready: boolean; // AsyncStorage-тен жүктеліп болды ма
   update: (patch: Partial<AppState>) => void;
   addToCart: (productId: string, quantity?: number) => void;
+  setCartQuantity: (productId: string, quantity: number) => void; // 0 — себеттен алып тастау
   toggleFavourite: (productId: string) => void;
 }
 
@@ -32,6 +35,7 @@ const defaultState: AppState = {
   user: null,
   cart: {},
   favourites: [],
+  filters: NO_FILTERS,
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -66,6 +70,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const setCartQuantity = useCallback((productId: string, quantity: number) => {
+    setState(prev => {
+      const cart = { ...prev.cart };
+      if (quantity > 0) cart[productId] = quantity;
+      else delete cart[productId];
+      return { ...prev, cart };
+    });
+  }, []);
+
   const toggleFavourite = useCallback((productId: string) => {
     setState(prev => ({
       ...prev,
@@ -76,7 +89,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AppContext.Provider value={{ state, ready, update, addToCart, toggleFavourite }}>
+    <AppContext.Provider value={{ state, ready, update, addToCart, setCartQuantity, toggleFavourite }}>
       {children}
     </AppContext.Provider>
   );

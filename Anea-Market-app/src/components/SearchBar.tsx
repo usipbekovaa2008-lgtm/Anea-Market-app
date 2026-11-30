@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
-import { Search } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { CircleX, Search } from 'lucide-react-native';
 import { COLORS, RADIUS } from '../theme';
 
 const PLACEHOLDER = 'Search Store';
@@ -42,6 +42,11 @@ export default function SearchBar({
         returnKeyType="search"
         autoCorrect={false}
       />
+      {!!value && (
+        <TouchableOpacity onPress={() => onChangeText?.('')} hitSlop={10} accessibilityLabel="Clear">
+          <CircleX size={20} color={COLORS.white} fill={COLORS.disabled} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 }

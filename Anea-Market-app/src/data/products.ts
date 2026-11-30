@@ -11,6 +11,9 @@ export type CategoryId =
   | 'dairy'
   | 'beverages';
 
+// Figma: Filters экранындағы топтар
+export type FilterKind = 'eggs' | 'noodles' | 'chips' | 'fastfood';
+
 export interface Product {
   id: string;
   name: string;
@@ -19,7 +22,35 @@ export interface Product {
   image: ImageSourcePropType;
   category: CategoryId;
   description: string;
+  kind?: FilterKind;
+  brand?: string;
 }
+
+export const FILTER_KINDS: { id: FilterKind; label: string }[] = [
+  { id: 'eggs', label: 'Eggs' },
+  { id: 'noodles', label: 'Noodles & Pasta' },
+  { id: 'chips', label: 'Chips & Crisps' },
+  { id: 'fastfood', label: 'Fast Food' },
+];
+
+export const BRANDS = ['Individual Collection', 'Cocola', 'Ifad', 'Kazi Farmas'];
+
+export interface Filters {
+  kinds: FilterKind[];
+  brands: string[];
+}
+
+export const NO_FILTERS: Filters = { kinds: [], brands: [] };
+
+export const filtersCount = (f: Filters) => f.kinds.length + f.brands.length;
+
+// Таңдалған топ/бренд болса, тек соларға сәйкес тауарлар қалады
+export const applyFilters = (products: Product[], f: Filters) =>
+  products.filter(
+    p =>
+      (f.kinds.length === 0 || (!!p.kind && f.kinds.includes(p.kind))) &&
+      (f.brands.length === 0 || (!!p.brand && f.brands.includes(p.brand))),
+  );
 
 export interface Category {
   id: CategoryId;
@@ -44,7 +75,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'red-apple',
-    name: 'Naturel Red Apple',
+    name: 'Natural Red Apple',
     unit: '1kg, Price',
     price: 4.99,
     image: require('../../assets/images/products/apple.png'),
@@ -117,7 +148,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'orange-juice',
-    name: 'Orenge Juice',
+    name: 'Orange Juice',
     unit: '2L, Price',
     price: 15.99,
     image: require('../../assets/images/products/orange-juice.png'),
@@ -142,13 +173,79 @@ export const PRODUCTS: Product[] = [
     category: 'beverages',
     description: 'Cola in a 330 ml can.',
   },
+  // Figma: Search («Egg» іздеуі)
+  {
+    id: 'egg-chicken-red',
+    name: 'Egg Chicken Red',
+    unit: '4pcs, Price',
+    price: 1.99,
+    image: require('../../assets/images/products/egg-red.png'),
+    category: 'dairy',
+    kind: 'eggs',
+    brand: 'Kazi Farmas',
+    description: 'Fresh brown chicken eggs from local farms.',
+  },
+  {
+    id: 'egg-chicken-white',
+    name: 'Egg Chicken White',
+    unit: '180g, Price',
+    price: 1.5,
+    image: require('../../assets/images/products/egg-white.png'),
+    category: 'dairy',
+    kind: 'eggs',
+    brand: 'Kazi Farmas',
+    description: 'Fresh white chicken eggs.',
+  },
+  {
+    id: 'egg-pasta',
+    name: 'Egg Pasta',
+    unit: '30gm, Price',
+    price: 15.99,
+    image: require('../../assets/images/products/egg-pasta.png'),
+    category: 'bakery',
+    kind: 'noodles',
+    brand: 'Ifad',
+    description: 'Egg pasta shells that cook in minutes.',
+  },
+  {
+    id: 'egg-noodles',
+    name: 'Egg Noodles',
+    unit: '2L, Price',
+    price: 15.99,
+    image: require('../../assets/images/products/egg-noodles.png'),
+    category: 'bakery',
+    kind: 'noodles',
+    brand: 'Cocola',
+    description: 'Thin egg noodles for soups and stir-fries.',
+  },
+  {
+    id: 'mayonnaise-eggless',
+    name: 'Mayonnaise Eggless',
+    unit: '325ml, Price',
+    price: 4.99,
+    image: require('../../assets/images/products/mayonnaise.png'),
+    category: 'oil',
+    brand: 'Individual Collection',
+    description: 'Creamy eggless mayonnaise.',
+  },
+  {
+    id: 'egg-noodles-classic',
+    name: 'Egg Noodles Classic',
+    unit: '330ml, Price',
+    price: 4.99,
+    image: require('../../assets/images/products/egg-noodles-2.png'),
+    category: 'bakery',
+    kind: 'noodles',
+    brand: 'Cocola',
+    description: 'Classic dried egg noodles.',
+  },
 ];
 
 // Figma: Explore — 6 санат, әрқайсысының өз түсі
 export const CATEGORIES: Category[] = [
   {
     id: 'fruits',
-    title: 'Frash Fruits\n& Vegetable',
+    title: 'Fresh Fruits\n& Vegetable',
     name: 'Fruits & Vegetables',
     image: require('../../assets/images/products/cat-fruits.png'),
     color: '#53B175',
@@ -231,5 +328,16 @@ export const GROCERIES = byId(['beef-bone', 'broiler-chicken', 'organic-bananas'
 export const getProduct = (id: string) => PRODUCTS.find(p => p.id === id);
 export const getCategory = (id: string) => CATEGORIES.find(c => c.id === id);
 export const productsInCategory = (id: string) => PRODUCTS.filter(p => p.category === id);
+export const searchProducts = (query: string) => {
+  const q = query.trim().toLowerCase();
+  return q ? PRODUCTS.filter(p => p.name.toLowerCase().includes(q)) : [];
+};
+
+// Checkout: жеткізу тәсілдері және промокодтар
+export const DELIVERY_METHODS = [
+  { id: 'standard', label: 'Standard', fee: 0 },
+  { id: 'express', label: 'Express', fee: 2 },
+];
+export const PROMO_CODES = [{ id: 'SAVE10', label: 'SAVE10 · 10% off', percent: 10 }];
 
 export const formatPrice = (price: number) => `$${price.toFixed(2)}`;
